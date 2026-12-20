@@ -1,0 +1,13 @@
+Read a chapter with your dictionary handy, study with flashcards and notes, or settle in for a movie. Choose which apps you need and save that setup for next time.
+
+• Set a timer from 1 to 120 minutes and take a five-minute break.
+• Search for apps by name and see your choices below the timer during a focus round.
+• Drag the floating countdown out of the way or turn it off in Settings.
+• Confirm and solve two math problems to end a round early.
+• Opt in to local time estimates for each allowed app under Sessions → Stats.
+
+The timer works without app blocking. Optional blocking uses Android Accessibility to detect app changes and return you to Home when you open an unlisted app. It does not read screen contents. Essentials such as calls and Settings stay available.
+
+The floating timer uses permission to display over other apps. Optional uninstall protection uses Device Administrator. To remove that protection, deactivate Pomodoro under Device admin apps in Android Settings.
+
+No account, ads or internet permission. The optional support link opens in your browser.

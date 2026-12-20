@@ -121,3 +121,7 @@ java -cp build/checks dev.sprig.focus.AppUsageChecks
 ```
 
 Gradle writes the APK under app/build/outputs/apk/debug.
+
+## License
+
+Pomodoro Digital Focus, including its source code and original artwork, is licensed under the [GNU General Public License version 3 only](LICENSE) (`GPL-3.0-only`). Third-party build tools retain their own licenses.
