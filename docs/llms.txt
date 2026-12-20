@@ -2,9 +2,10 @@
 
 > A free offline Android Pomodoro timer and app blocker by Imran for Android 8.0 and later.
 
+- [Reading, studying, chess and movie session examples](https://imranxwe2.github.io/pomodoro-digital-focus/#sessions)
 - [Overview and installation](https://imranxwe2.github.io/pomodoro-digital-focus/)
 - [Source code, permissions and limitations](https://github.com/imranxwe2/pomodoro-digital-focus#readme)
-- [Latest signed Android APK](https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk)
-- [Release notes and checksum](https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest)
+- [Latest signed Android APK](https://github.com/imranxwe2/pomodoro-digital-focus/raw/main/docs/Pomodoro-Digital-Focus-1.4.2.apk)
+- [Release notes and checksum](https://github.com/imranxwe2/pomodoro-digital-focus#version-142)
 
 Sessions last 1–120 minutes. Optional accessibility-based blocking redirects unlisted launcher apps to Home. Essential system apps remain available. No internet permission or account is required.

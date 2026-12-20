@@ -4,11 +4,11 @@
 
 <p align="center">Pick a task, keep the apps you need and let the rest wait.<br>Free to download · Works offline · No ads or account · Optional on-device stats</p>
 
-<p align="center"><a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk"><img width="415" src="docs/download.svg" alt="Download here — Android APK"></a></p>
+<p align="center"><a href="https://github.com/imranxwe2/pomodoro-digital-focus/raw/main/docs/Pomodoro-Digital-Focus-1.4.2.apk"><img width="415" src="docs/download.svg" alt="Download here — Android APK"></a></p>
 
-<p align="center"><strong>Android 8.0+ · 49 KB · v1.4.1</strong><br><a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest">Release notes &amp; checksum</a> &nbsp; · &nbsp; <a href="https://imranxwe2.github.io/pomodoro-digital-focus/">Project website</a> &nbsp; · &nbsp; <a href="https://github.com/imranxwe2/pomodoro-digital-focus/issues">Report a bug</a></p>
+<p align="center"><strong>Android 8.0+ · 53 KB · v1.4.2</strong><br><a href="https://github.com/imranxwe2/pomodoro-digital-focus#version-142">Release notes &amp; checksum</a> &nbsp; · &nbsp; <a href="https://imranxwe2.github.io/pomodoro-digital-focus/">Project website</a> &nbsp; · &nbsp; <a href="https://github.com/imranxwe2/pomodoro-digital-focus/issues">Report a bug</a></p>
 
-<p align="center"><a href="https://imranxwe2.github.io/pomodoro-digital-focus/Pomodoro-Digital-Focus-1.4.1.apk">Direct APK mirror</a> · <a href="#android-setup-and-play-protect">Android setup help</a></p>
+<p align="center"><a href="https://imranxwe2.github.io/pomodoro-digital-focus/Pomodoro-Digital-Focus-1.4.2.apk">Direct APK mirror</a> · <a href="#android-setup-and-play-protect">Android setup help</a></p>
 
 > [!IMPORTANT]
 > **Android setup · Play Protect and restricted settings**
@@ -23,17 +23,30 @@
 
 Sometimes the phone you want to put away is also your textbook, calculator and music player. Digital Focus lets you decide which of those tools belong in the next 25 minutes. The tomato keeps you company while you work.
 
-| Try a session | Set the ring | Keep within reach |
+## Four ways to use Digital Focus
+
+| What you want to do | Set the ring | Apps to allow |
 | --- | --- | --- |
-| 📖 One chapter | 25 min | Reader and dictionary |
-| ✏️ Problem set | 50 min | Calculator and notes |
-| 🌿 Quiet reset | 10 min | Just the essentials |
+| 📖 Read a book without distractions | 25 min | E-book reader and dictionary |
+| ✏️ Study for an exam | 50 min | Flashcards, calculator and notes |
+| ♟️ Focus on a game of chess | 20 min | Chess app or chess clock |
+| 🎬 Watch a movie without checking your feed | 100 min | Video player, or just essentials if you’re watching on TV |
+
+During a Digital Focus round, scroll below **End early** to see every app you selected. The list stays fixed until the round ends.
 
 Save each combination under **Sessions**. The timer adjusts from 1 to 120 minutes. A draggable floating countdown follows you between apps, so you can check the time without leaving the page.
 
+## Version 1.4.2
+
+This update shows your allowed apps on the timer. It also includes optional per-app time totals under **Sessions → Stats** and a **Buy Me a Coffee** link in Settings.
+
+APK SHA-256
+
+`c07388604d589f8a2b05e12faca33069291e9d6ed1e049a257a10b25807eb8cd`
+
 ## Install the Android APK
 
-[Download the latest signed APK](https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk) on your phone and open the file. Follow Android’s installation prompt. Version 1.4.1 uses the same signing key as the earlier releases. Install over the existing release to keep saved sessions.
+[Download the latest signed APK](https://github.com/imranxwe2/pomodoro-digital-focus/raw/main/docs/Pomodoro-Digital-Focus-1.4.2.apk) on your phone and open the file. Follow Android’s installation prompt. Version 1.4.2 uses the same signing key as the earlier releases. Install over the existing release to keep saved sessions.
 
 > If you installed the development APK, uninstall that build first. It has a different signing key. Uninstalling clears local sessions.
 

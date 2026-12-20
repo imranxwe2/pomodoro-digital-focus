@@ -149,6 +149,32 @@ public class MainActivity extends Activity {
         p.edit().putInt("minutes",minutes).apply();
         dial.render(minutes*60000L,7200000,"DRAG TO SET",true);
     }
+    String appName(String pkg){
+        PackageManager pm=getPackageManager();
+        try{return pm.getApplicationLabel(pm.getApplicationInfo(pkg,0)).toString();}
+        catch(PackageManager.NameNotFoundException ignored){return "Removed app";}
+    }
+    void showAllowedApps(){
+        Set<String> packages=new HashSet<>(p.getStringSet("allowed",Collections.emptySet()));
+        if(packages.isEmpty()){
+            card("Allowed apps","Only essentials are available this round.",WHITE,null);
+            return;
+        }
+        LinearLayout list=column();
+        round(list,WHITE,22);
+        list.setPadding(dp(18),dp(15),dp(18),dp(15));
+        add(list,text("Allowed apps",17,INK),0);
+        add(body,list,14);
+        new Thread(()->{
+            List<String> names=new ArrayList<>();
+            for(String pkg:packages)names.add(appName(pkg));
+            names.sort(java.text.Collator.getInstance());
+            runOnUiThread(()->{
+                if(isDestroyed() || list.getParent()!=body)return;
+                for(String name:names)add(list,text(name,15,GREEN),9);
+            });
+        }).start();
+    }
     void timer(){
         if(!showingTimer && p.getBoolean("finished",false))
             card("Nicely done!   •   Take 5 minutes","Start a break with all apps available.",PEACH,()->start(true));
@@ -162,6 +188,7 @@ public class MainActivity extends Activity {
                 Guard.connected==null?PEACH:MINT,Guard.connected==null?this::access:null);
             else card("All apps available","This round is timer only.",MINT,null);
             add(body,button("End early",PEACH,this::askToEnd),18);
+            if(session.strict())showAllowedApps();
             return;
         }
         change(minutes);

@@ -1,7 +1,6 @@
 package dev.sprig.focus;
 
 import android.app.AlertDialog;
-import android.content.pm.PackageManager;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.widget.*;
@@ -64,11 +63,6 @@ final class StatsSection {
             }).setNegativeButton("Cancel",null).show();
     }
 
-    private String name(String pkg){
-        PackageManager pm=a.getPackageManager();
-        try{return pm.getApplicationLabel(pm.getApplicationInfo(pkg,0)).toString();}
-        catch(PackageManager.NameNotFoundException ignored){return "Removed app";}
-    }
 
     private void show(LinearLayout results,long id,boolean expanded){
         results.removeAllViews();
@@ -85,7 +79,7 @@ final class StatsSection {
             String pkg=apps.get(i);
             long ms=totals.get(pkg);
             LinearLayout row=a.row();
-            TextView app=a.text(name(pkg),16,INK);
+            TextView app=a.text(a.appName(pkg),16,INK);
             app.setSingleLine();
             app.setEllipsize(TextUtils.TruncateAt.END);
             row.addView(app,new LinearLayout.LayoutParams(0,-2,1));
