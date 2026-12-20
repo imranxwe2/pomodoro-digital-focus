@@ -1,13 +1,37 @@
-Read a chapter with your dictionary handy, study with flashcards and notes, or settle in for a movie. Choose which apps you need and save that setup for next time.
+You pick up your phone to look up a word. Twenty minutes later, you’re still scrolling.
 
-• Set a timer from 1 to 120 minutes and take a five-minute break.
-• Search for apps by name and see your choices below the timer during a focus round.
-• Drag the floating countdown out of the way or turn it off in Settings.
-• Confirm and solve two math problems to end a round early.
-• Opt in to local time estimates for each allowed app under Sessions → Stats.
+Pomodoro: Digital Focus lets you decide which apps belong in the next stretch of time. Keep your reader and dictionary for a chapter, your flashcards and calculator for an exam, or just a chess clock for a game. Watching a movie on TV? Leave the list empty and keep only the essentials until the credits roll.
 
-The timer works without app blocking. Optional blocking uses Android Accessibility to detect app changes and return you to Home when you open an unlisted app. It does not read screen contents. Essentials such as calls and Settings stay available.
+Set your pace
 
-The floating timer uses permission to display over other apps. Optional uninstall protection uses Device Administrator. To remove that protection, deactivate Pomodoro under Device admin apps in Android Settings.
+• Drag the timer dial from 1 to 120 minutes, adjust a minute at a time or tap the 25- or 50-minute presets.
+• Use the timer on its own or switch on Digital Focus for app blocking.
+• Follow the countdown ring and get a notification when time is up.
+• Take an optional five-minute break with all apps available.
 
-No account, ads or internet permission. The optional support link opens in your browser.
+Choose what stays available
+
+• Search installed apps by name, select several and see a running count.
+• Check the alphabetical list below End early. Your choices stay fixed for the round.
+• Opening an unlisted launcher app sends you back to Home. Calls, the keyboard, Settings and essential system functions stay available.
+• To end a round early, confirm your choice and solve two math problems. The timer keeps running while you answer.
+
+Make a routine
+
+• Save a named session with its duration, focus mode and allowed apps. Tap to load it or hold to delete it.
+• Keep a floating countdown over other apps. Drag it aside, tap to return to the timer or switch it off in Settings.
+• See an ongoing session notification. An unfinished timer can resume after the first unlock following a reboot.
+
+See where your time went
+
+• Opt in to estimate foreground time in each allowed app. Breaks and timer-only rounds are excluded.
+• Compare apps with ranked bars and totals. Review one session or the last 30 tracked rounds together.
+• Turn tracking off or clear its history without deleting saved sessions.
+
+Privacy and controls
+
+• No ads, no account and no internet permission. Sessions and stats stay on your device. The optional Buy Me a Coffee link opens in your browser.
+• App blocking uses Android Accessibility to detect app changes without reading screen contents. The timer works without it.
+• The floating countdown needs permission to display over other apps. The setup guide includes shortcuts for Accessibility, app info, notifications, precise alarms and battery settings.
+• Optional uninstall protection adds a step before removal. To turn it off, open Device admin apps in Android Settings and deactivate Pomodoro uninstall protection.
+• Between rounds, stop background work and exit from Settings. This disables the Accessibility service and leaves uninstall protection unchanged.

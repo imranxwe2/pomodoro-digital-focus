@@ -1,1 +1,1 @@
-Offline Pomodoro timer and app blocker with a custom allowlist for each session
+Offline Pomodoro timer and app blocker. Choose which apps stay available
