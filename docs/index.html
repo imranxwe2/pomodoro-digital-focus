@@ -14,6 +14,10 @@
 @media(max-width:760px){.hero{flex-direction:column-reverse;text-align:center;padding:24px 0 48px}.hero .reader{width:min(62%,270px)}.grid{grid-template-columns:1fr;gap:25px}nav{font-size:13px}header p{margin:16px 0 22px}.cta{font-size:18px;padding:14px 20px}.band,.faq{padding:44px 0}}
 .reader{height:auto;flex-shrink:0}a{touch-action:manipulation}.backup,nav a,footer a{display:inline-flex;align-items:center;min-height:48px}.backup{font-size:16px}.cta{max-width:100%}
 @media(max-width:760px){.hero .reader{width:min(47vw,185px)}.hero{gap:10px;padding:14px 0 26px}nav{padding:6px 0;gap:4px}nav b{letter-spacing:.04em}header p{margin:12px 0 18px}.cta{gap:10px;padding:13px 20px}small{margin-top:14px}h1{font-size:clamp(36px,11vw,55px)}}
+.setup{background:#ffebba;border:1px solid #e9bf6f;border-left:5px solid #ae412d;border-radius:14px;margin:12px 0 0;padding:16px 18px;text-align:left;color:#402c1f;max-width:540px}
+.setup h2{font:700 18px/1.3 system-ui,sans-serif;letter-spacing:normal;margin:0;color:#76301d}
+.setup p{font-size:16px;line-height:1.45;margin:9px 0 0;max-width:none}
+.setup a{display:inline-block;padding-top:10px;font-size:15px}
 </style></head><body>
 <nav><b>Pomodoro 🍅</b><a href="https://github.com/imranxwe2/pomodoro-digital-focus">View on GitHub ↗</a></nav>
 <main><section class="hero"><header>
@@ -22,6 +26,12 @@
 <a class="cta" href="Pomodoro-Digital-Focus-1.1.apk" download="Pomodoro-Digital-Focus.apk">↓ Download here <b>APK</b></a>
 <small>Android 8.0+ · 41 KB · <a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest">v1.1 release notes</a></small>
 <a class="backup" href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk">Download from GitHub instead ↗</a>
+<aside class="setup" aria-labelledby="setup-title">
+<h2 id="setup-title">Android setup · Play Protect and restricted settings</h2>
+<p><strong>Installing the APK?</strong> Google Play Protect may ask to scan it. Keep protection on and allow the scan. If installation is blocked, stop and review the warning.</p>
+<p><strong>“App was denied access”?</strong> For optional app blocking, you may need to adjust Android’s <strong>restricted settings</strong>. The timer works without this permission.</p>
+<a href="#android-setup">See Android setup steps ↓</a>
+</aside>
 </header><svg class="reader" role="img" aria-label="A tomato reading a book" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 430"><g stroke-linecap="round" stroke-linejoin="round">
 <circle cx="252" cy="210" r="172" fill="#ffda80"/>
 <g stroke="#235245" stroke-width="6" fill="#80ba92">
@@ -42,9 +52,9 @@
 <article><span>02</span><h3>Pick what stays</h3><p>Allow your reader and dictionary. Save this setup as “One chapter” and load it tomorrow with a tap.</p></article>
 <article><span>03</span><h3>Stay on the page</h3><p>A tiny floating timer follows you into other apps. Drag it out of the way or tap it to return.</p></article>
 </div></section></div>
-<section class="faq"><h2>Before you start</h2>
+<section class="faq" id="android-setup"><h2>Before you start</h2>
 <details open><summary>How do I install the APK?</summary><p>Download on your Android phone, open the APK and follow Android’s install prompt. <strong>Keep Play Protect on.</strong> If it blocks installation, stop and review the warning. <a href="https://support.google.com/googleplay/answer/2812853?hl=en">Google Play Protect help</a>. Check the <a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest">release checksum</a> if you want to verify your file. If a link fails in an in-app browser, open this page in your browser or try the GitHub download above.</p></details>
-<details><summary>Why does Android say “App was denied access”?</summary><p>Keep Play Protect on. For optional blocking, open Settings → App blocking in Pomodoro. If you trust the app, use Open Pomodoro app info → ⋮ → Allow restricted settings if available, then return to Accessibility and select Digital Focus. <a href="https://support.google.com/android/answer/12623953?hl=en">Read Android’s guidance</a>.</p></details>
+<details open><summary>Why does Android say “App was denied access”?</summary><p>Keep Play Protect on. For optional blocking, open Settings → App blocking in Pomodoro. If you trust the app, use Open Pomodoro app info → ⋮ → Allow restricted settings if available, then return to Accessibility and select Digital Focus. <a href="https://support.google.com/android/answer/12623953?hl=en">Read Android’s guidance</a>.</p></details>
 <details><summary>Does it work offline?</summary><p>Yes. There is no account, advertising, analytics or internet permission. Your saved sessions and allowed apps stay on your device.</p></details>
 <details><summary>How does app blocking work?</summary><p>Optional Accessibility access lets Digital Focus check the opening app’s package name and send you Home for unlisted launcher apps. It does not read screen contents. Phone, Settings and essential controls remain available. A blocked app may appear briefly. Split screen and notifications can bypass blocking.</p></details>
 <details><summary>Can I turn off uninstall protection?</summary><p>Yes. Optional Device Admin adds a deactivation step. Open Settings → Uninstall protection in the app or deactivate it through Android’s device admin settings before uninstalling.</p></details>

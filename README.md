@@ -10,6 +10,15 @@
 
 <p align="center"><a href="https://imranxwe2.github.io/pomodoro-digital-focus/Pomodoro-Digital-Focus-1.1.apk">Direct APK mirror</a> · <a href="#android-setup-and-play-protect">Android setup help</a></p>
 
+> [!IMPORTANT]
+> **Android setup · Play Protect and restricted settings**
+>
+> **Installing the APK?** Google Play Protect may ask to scan it. Keep protection on and allow the scan. If installation is blocked, stop and review the warning.
+>
+> **“App was denied access”?** For optional app blocking, you may need to adjust Android’s **restricted settings**. Only if you trust Pomodoro, open **App info → ⋮ → Allow restricted settings**, then return to Accessibility. The timer works without this permission.
+>
+> [See the Android setup guide](#android-setup-and-play-protect)
+
 ## Why a little tomato?
 
 Sometimes the phone you want to put away is also your textbook, calculator and music player. Digital Focus lets you decide which of those tools belong in the next 25 minutes. The tomato keeps you company while you work.
