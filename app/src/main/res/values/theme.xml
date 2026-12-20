@@ -1,0 +1,14 @@
+<resources>
+    <style name="BaseApp" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#136656</item>
+        <item name="android:windowBackground">#FAFAF4</item>
+        <item name="android:statusBarColor">#FAFAF4</item>
+        <item name="android:navigationBarColor">#173C34</item>
+        <item name="android:windowLightStatusBar">true</item>
+
+    </style>
+    <style name="App" parent="BaseApp"/>
+    <string name="guard_description">During Digital Focus, checks the app opening and returns you home if it is outside your allowed list. No screen contents are read or stored.</string>
+</resources>
+

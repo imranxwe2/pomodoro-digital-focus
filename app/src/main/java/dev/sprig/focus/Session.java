@@ -1,0 +1,64 @@
+package dev.sprig.focus;
+
+import android.app.*;
+import android.content.*;
+import android.os.*;
+import android.provider.Settings;
+import java.util.*;
+
+final class Session {
+    final SharedPreferences p;
+    final Context c;
+    Session(Context context) {
+        c = context.getApplicationContext();
+        p = c.getSharedPreferences("focus",0);
+    }
+    int boot() { return Settings.Global.getInt(c.getContentResolver(),Settings.Global.BOOT_COUNT,-1); }
+    long duration() { return p.getInt("length",25)*60000L; }
+    boolean pending() { return p.contains("end"); }
+    boolean strict() { return p.getBoolean("strict",false); }
+    long left() {
+        if (!pending()) return 0;
+        if (p.getInt("boot",-2)!=boot())
+            return Time.left(duration(),p.getLong("wall",0),System.currentTimeMillis());
+        return Time.left(duration(),p.getLong("end",0),SystemClock.elapsedRealtime());
+    }
+    void begin(int min, boolean strict, Set<String> allowed, boolean rest) {
+        long ms=min*60000L;
+        p.edit().putInt("length",min).putBoolean("strict",strict).putBoolean("rest",rest)
+            .putStringSet("allowed",new HashSet<>(allowed)).putInt("boot",boot())
+            .putLong("end",SystemClock.elapsedRealtime()+ms).putLong("wall",System.currentTimeMillis()+ms)
+            .remove("finished").apply();
+        resume();
+    }
+    void resume() {
+        if (!pending()) return;
+        if (left()==0) { finish(true); return; }
+        if (p.getInt("boot",-2)!=boot())
+            p.edit().putLong("end",SystemClock.elapsedRealtime()+left()).putInt("boot",boot()).apply();
+        AlarmManager a=c.getSystemService(AlarmManager.class);
+        long at=p.getLong("end",0);
+        try {
+            if (Build.VERSION.SDK_INT<31 || a.canScheduleExactAlarms())
+                a.setExactAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,at,alarm());
+            else a.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,at,alarm());
+        } catch(SecurityException e) {
+            a.setAndAllowWhileIdle(AlarmManager.ELAPSED_REALTIME_WAKEUP,at,alarm());
+        }
+        try { c.startForegroundService(new Intent(c,Countdown.class)); }
+        catch(IllegalStateException | SecurityException ignored) { /* Alarm still handles expiration. */ }
+    }
+    PendingIntent alarm() {
+        return PendingIntent.getBroadcast(c,1,new Intent(c,Wake.class).setAction(Wake.END),PendingIntent.FLAG_IMMUTABLE);
+    }
+    void finish(boolean success) {
+        if (!pending()) return;
+        boolean rest=p.getBoolean("rest",false);
+        p.edit().remove("end").remove("wall").remove("allowed").remove("strict")
+            .putBoolean("finished",success && !rest).apply();
+        c.getSystemService(AlarmManager.class).cancel(alarm());
+        c.stopService(new Intent(c,Countdown.class));
+        if (success) Countdown.done(c,rest);
+    }
+}
+
