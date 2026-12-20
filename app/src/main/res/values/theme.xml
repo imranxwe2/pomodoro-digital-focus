@@ -9,6 +9,6 @@
 
     </style>
     <style name="App" parent="BaseApp"/>
-    <string name="guard_description">During Digital Focus, checks the app opening and returns you home if it is outside your allowed list. No screen contents are read or stored.</string>
+    <string name="guard_description">During Digital Focus, checks which app opens and returns you home for unlisted apps. Optional Stats saves allowed app time on this device. No screen contents are read or stored.</string>
 </resources>
 

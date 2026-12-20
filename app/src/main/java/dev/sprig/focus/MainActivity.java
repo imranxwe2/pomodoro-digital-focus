@@ -57,6 +57,7 @@ public class MainActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle b){ super.onSaveInstanceState(b); b.putInt("page",page); }
     @Override protected void onResume(){
         super.onResume();
+        if(Guard.connected!=null)Guard.connected.stopTracking();
         if(session.pending()) session.resume();
         draw();
     }
@@ -245,6 +246,18 @@ public class MainActivity extends Activity {
     void start(boolean rest){
         if(session.pending())return;
         if(strict&&!rest&&Guard.connected==null){access();return;}
+        if(strict && !rest && !allowed.isEmpty() && !p.contains("statsEnabled")){
+            new AlertDialog.Builder(this).setTitle("Track time in allowed apps?")
+                .setMessage(StatsSection.DISCLOSURE+" You can change this in Sessions → Stats.")
+                .setPositiveButton("Track time",(d,w)->{
+                    p.edit().putBoolean("statsEnabled",true).apply();
+                    start(false);
+                }).setNegativeButton("Start without stats",(d,w)->{
+                    p.edit().putBoolean("statsEnabled",false).apply();
+                    start(false);
+                }).show();
+            return;
+        }
         if(Build.VERSION.SDK_INT>=33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")!=PackageManager.PERMISSION_GRANTED && !p.getBoolean("asked",false)){
             p.edit().putBoolean("asked",true).apply();
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},12);
@@ -269,6 +282,8 @@ public class MainActivity extends Activity {
         if(code==12)start(pendingRest);
     }
     void sessions(){
+        new StatsSection(this).render();
+        add(body,text("Saved sessions",22,INK),22);
         add(body,text("Set the timer and app list on the Timer tab, then save them together here.",15,MUTED),10);
         if(showingTimer)card("Session in progress","Finish this round to load another session.",MINT,null);
         else add(body,button("Save current setup   ·   "+minutes+" min",GREEN,this::save),18);
@@ -410,7 +425,7 @@ public class MainActivity extends Activity {
     void access(){
         LinearLayout guide=column();
         guide.setPadding(dp(20),dp(12),dp(20),dp(12));
-        add(guide,text("Digital Focus checks the package name when you switch apps during a focus session. Accessibility lets it return you Home for apps outside your list. It does not read screen contents or log or share activity. You can disable it anytime.",15,INK),0);
+        add(guide,text("Digital Focus checks the package name when you switch apps during a focus session. Accessibility lets it return you Home for apps outside your list. Optional Stats stores allowed app time on this device. Screen contents are never read. You can disable the service anytime.",15,INK),0);
         add(guide,text("1. Open Accessibility",17,GREEN),16);
         add(guide,text("Look under Downloaded apps or Installed apps. Select Digital Focus, turn it on and confirm. Return here to start.",15,INK),4);
         add(guide,button("Agree and open Accessibility",GREEN,()->open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))),10);
@@ -466,6 +481,18 @@ public class MainActivity extends Activity {
             finishAndRemoveTask();
         }),14);
         add(body,text(showingTimer?"Exit is available after your round.":"Exiting disables the accessibility service. Uninstall protection stays as configured.",14,MUTED),10);
+        card("☕  Buy me a coffee  ↗","Support Imran’s work on Pomodoro. Opens Buy Me a Coffee in your browser.",
+            0xffffe8a7,()->{
+                if(session.strict() && session.left()>0){
+                    note("Open the support page after your focus session.");
+                    return;
+                }
+                try{
+                    startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://www.buymeacoffee.com/imranxwe2")));
+                }catch(ActivityNotFoundException | SecurityException e){
+                    note("No browser available. Visit buymeacoffee.com/imranxwe2");
+                }
+            });
         add(body,text("Pomodoro · Version "+BuildConfig.VERSION_NAME,14,MUTED),16);
     }
 }

@@ -2,13 +2,13 @@
 
 <h1 align="center">Pomodoro timer &amp; app blocker for Android</h1>
 
-<p align="center">Pick a task, keep the apps you need and let the rest wait.<br>Free to download · Works offline · No ads, analytics or account</p>
+<p align="center">Pick a task, keep the apps you need and let the rest wait.<br>Free to download · Works offline · No ads or account · Optional on-device stats</p>
 
 <p align="center"><a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk"><img width="415" src="docs/download.svg" alt="Download here — Android APK"></a></p>
 
-<p align="center"><strong>Android 8.0+ · 45 KB · v1.3</strong><br><a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest">Release notes &amp; checksum</a> &nbsp; · &nbsp; <a href="https://imranxwe2.github.io/pomodoro-digital-focus/">Project website</a> &nbsp; · &nbsp; <a href="https://github.com/imranxwe2/pomodoro-digital-focus/issues">Report a bug</a></p>
+<p align="center"><strong>Android 8.0+ · 49 KB · v1.4.1</strong><br><a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest">Release notes &amp; checksum</a> &nbsp; · &nbsp; <a href="https://imranxwe2.github.io/pomodoro-digital-focus/">Project website</a> &nbsp; · &nbsp; <a href="https://github.com/imranxwe2/pomodoro-digital-focus/issues">Report a bug</a></p>
 
-<p align="center"><a href="https://imranxwe2.github.io/pomodoro-digital-focus/Pomodoro-Digital-Focus-1.3.apk">Direct APK mirror</a> · <a href="#android-setup-and-play-protect">Android setup help</a></p>
+<p align="center"><a href="https://imranxwe2.github.io/pomodoro-digital-focus/Pomodoro-Digital-Focus-1.4.1.apk">Direct APK mirror</a> · <a href="#android-setup-and-play-protect">Android setup help</a></p>
 
 > [!IMPORTANT]
 > **Android setup · Play Protect and restricted settings**
@@ -33,7 +33,7 @@ Save each combination under **Sessions**. The timer adjusts from 1 to 120 minute
 
 ## Install the Android APK
 
-[Download the latest signed APK](https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk) on your phone and open the file. Follow Android’s installation prompt. Version 1.3 uses the same signing key as the earlier releases. Install over the existing release to keep saved sessions.
+[Download the latest signed APK](https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk) on your phone and open the file. Follow Android’s installation prompt. Version 1.4.1 uses the same signing key as the earlier releases. Install over the existing release to keep saved sessions.
 
 > If you installed the development APK, uninstall that build first. It has a different signing key. Uninstalling clears local sessions.
 
@@ -57,7 +57,19 @@ For optional app blocking, go to **Settings → App blocking** in Pomodoro.
 4. Tap Start focus. If prompted, review the disclosure and enable Digital Focus in Android Accessibility. Return and start the round. Tap the bubble to return or drag it to reposition.
 5. The timer ends automatically. Tap the completion card to start a five-minute unrestricted break. While idle, Settings can close the task and disable the accessibility service. Android manages process lifetime.
 
-### Ending a session early in v1.3
+### Sessions → Stats
+
+Enable **Track time** when starting Digital Focus with allowed apps, or use **Sessions → Stats → Manage** before your next round. The timer and app blocking also work without Stats.
+
+Open **Sessions** to see estimated foreground time by app, sorted from most to least used. Each bar shows that app’s share of total allowed-app time. Tap the period selector to switch between individual rounds and the combined totals for the last 30 tracked rounds. An allowed app with no recorded use shows **0s**. Breaks, timer-only sessions, background playback and time outside the allowed list are excluded.
+
+Stats uses the existing Accessibility service. It stores the session start date, selected app identifiers and duration totals on the phone. It does not save screen contents or an activity timeline. **Manage** lets you stop tracking or clear history without deleting your saved sessions. Earlier rounds cannot be reconstructed. Split screen, missing window events, service interruptions and unexpected restarts can affect estimates.
+
+### Optional support
+
+**Settings → Buy me a coffee** opens an external support page outside active Digital Focus sessions. Every feature remains free. No session data is sent with the link.
+
+### Ending a session early
 
 Tap **End early** and choose **Continue** when asked **Are you sure?** Both focus sessions and breaks require two correct calculations. Progress advances from **0/2** to **1/2** and the timer stops at **2/2**. Each question combines three-digit multiplication with four-digit addition or subtraction. A wrong answer keeps the current question. Canceling the attempt leaves the timer running and resets progress. Natural completion requires no answers. To use a calculator on the same phone, add it to your allowed apps before starting.
 
@@ -66,6 +78,8 @@ Tap **End early** and choose **Continue** when asked **Are you sure?** Both focu
 After the first unlock, Pomodoro checks for an unfinished session and resumes it if time remains. It does not open a screen or start a new timer. In v1.3, tap **Settings → Auto-start after reboot** to open App info and review background restrictions. Some manufacturers provide a separate Auto-start switch.
 
 ## Test on a phone
+
+- Enable Stats and allow two apps. Spend about 20 seconds in one and 10 in the other. Lock the screen, then check the individual times and the combined total in Sessions. Check a second round, a break and a timer-only round. Confirm that clearing history leaves saved setups intact.
 
 - Confirm the version at the bottom of Settings. Start a focus session, cancel the exit prompt and check that time keeps counting down. Try a wrong answer, a correct first answer and then the same answer again. Only the correct second answer should end the session. Repeat on a break.
 - Leave the question open until the timer expires. The dialog should close automatically.
@@ -89,6 +103,8 @@ Open this folder in Android Studio with JDK 17 and SDK 35, or set JAVA_HOME and 
 javac -encoding UTF-8 -d build/checks app/src/main/java/dev/sprig/focus/Time.java app/src/main/java/dev/sprig/focus/ExitChallenge.java checks/TimeChecks.java checks/ExitChallengeChecks.java
 java -cp build/checks dev.sprig.focus.TimeChecks
 java -cp build/checks dev.sprig.focus.ExitChallengeChecks
+javac -encoding UTF-8 -d build/checks app/src/main/java/dev/sprig/focus/AppUsage.java checks/AppUsageChecks.java
+java -cp build/checks dev.sprig.focus.AppUsageChecks
 ```
 
 Gradle writes the APK under app/build/outputs/apk/debug.
