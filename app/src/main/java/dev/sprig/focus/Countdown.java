@@ -82,7 +82,7 @@ public class Countdown extends Service {
     private final Runnable tick=new Runnable(){
         public void run(){
             long ms=session.left();
-            if(ms==0){session.finish(true); stopSelf(); return;}
+            if(ms==0){session.finishIfExpired(); stopSelf(); return;}
             if(bubble!=null) bubble.setText(Time.display(ms));
             handler.postDelayed(this,bubble==null?ms:(ms-1)%1000+1);
         }

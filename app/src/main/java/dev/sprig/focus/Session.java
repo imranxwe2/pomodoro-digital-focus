@@ -9,6 +9,7 @@ import java.util.*;
 final class Session {
     final SharedPreferences p;
     final Context c;
+    private ExitChallenge challenge;
     Session(Context context) {
         c = context.getApplicationContext();
         p = c.getSharedPreferences("focus",0);
@@ -33,7 +34,7 @@ final class Session {
     }
     void resume() {
         if (!pending()) return;
-        if (left()==0) { finish(true); return; }
+        if (left()==0) { finishIfExpired(); return; }
         if (p.getInt("boot",-2)!=boot())
             p.edit().putLong("end",SystemClock.elapsedRealtime()+left()).putInt("boot",boot()).apply();
         AlarmManager a=c.getSystemService(AlarmManager.class);
@@ -51,7 +52,19 @@ final class Session {
     PendingIntent alarm() {
         return PendingIntent.getBroadcast(c,1,new Intent(c,Wake.class).setAction(Wake.END),PendingIntent.FLAG_IMMUTABLE);
     }
-    void finish(boolean success) {
+    ExitChallenge startChallenge() {
+        challenge=new ExitChallenge(new Random(),p.getLong("end",0));
+        return challenge;
+    }
+    void endEarly(ExitChallenge attempt) {
+        if(attempt==null || attempt!=challenge || !attempt.canEnd(p.getLong("end",0)))return;
+        finish(left()==0);
+    }
+    void finishIfExpired() {
+        if(left()==0)finish(true);
+    }
+    private void finish(boolean success) {
+        challenge=null;
         if (!pending()) return;
         boolean rest=p.getBoolean("rest",false);
         p.edit().remove("end").remove("wall").remove("allowed").remove("strict")

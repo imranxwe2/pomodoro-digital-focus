@@ -1,7 +1,6 @@
 package dev.sprig.focus;
 
 import android.app.*;
-import android.app.admin.DevicePolicyManager;
 import android.content.*;
 import android.content.pm.*;
 import android.graphics.*;
@@ -26,12 +25,13 @@ public class MainActivity extends Activity {
     Set<String> allowed;
     final Handler h=new Handler(Looper.getMainLooper());
     boolean showingTimer;
+    AlertDialog exitDialog;
     final Runnable pulse=new Runnable(){
         public void run(){
             if(showingTimer!=session.pending()){draw(); return;}
             if(showingTimer){
                 long ms=session.left();
-                if(ms==0){session.finish(true); draw(); return;}
+                if(ms==0){session.finishIfExpired(); draw(); return;}
                 if(page==0) dial.render(ms,session.duration(),p.getBoolean("rest",false)?"BREAK":"FOCUSING",false);
                 h.postDelayed(this,(ms-1)%1000+1);
             }
@@ -61,6 +61,10 @@ public class MainActivity extends Activity {
         draw();
     }
     @Override protected void onPause(){ h.removeCallbacks(pulse); super.onPause(); }
+    @Override protected void onDestroy(){
+        if(exitDialog!=null)exitDialog.dismiss();
+        super.onDestroy();
+    }
     @Override public void onBackPressed(){ if(page!=0){page=0;draw();} else super.onBackPressed(); }
     int dp(int n){return Math.round(getResources().getDisplayMetrics().density*n);}
     LinearLayout column(){
@@ -117,6 +121,7 @@ public class MainActivity extends Activity {
     void draw(){
         h.removeCallbacks(pulse);
         showingTimer=session.pending();
+        if(!showingTimer && exitDialog!=null) exitDialog.dismiss();
         root.removeAllViews();
         ScrollView scroll=new ScrollView(this);
         body=column();
@@ -155,9 +160,7 @@ public class MainActivity extends Activity {
                 Guard.connected==null?"Tap to reconnect in Accessibility.":p.getStringSet("allowed",Collections.emptySet()).size()+" selected apps plus essentials. Your list is fixed for this round.",
                 Guard.connected==null?PEACH:MINT,Guard.connected==null?this::access:null);
             else card("All apps available","This round is timer only.",MINT,null);
-            add(body,button("End early",PEACH,()->confirm("End this round?","The timer and any active restrictions will stop.","End round",()->{
-                session.finish(false);draw();
-            })),18);
+            add(body,button("End early",PEACH,this::askToEnd),18);
             return;
         }
         change(minutes);
@@ -171,6 +174,73 @@ public class MainActivity extends Activity {
         if(strict)add(body,button("Allowed apps  ·  "+allowed.size()+" selected   ›",WHITE,this::picker),8);
         add(body,button("Start focus",GREEN,()->start(false)),16);
         if(wantsBubble()&&!Settings.canDrawOverlays(this))add(body,button("Enable floating timer",PAPER,this::overlay),4);
+    }
+    void askToEnd(){
+        if(exitDialog!=null && exitDialog.isShowing())return;
+        boolean rest=p.getBoolean("rest",false);
+        exitDialog=new AlertDialog.Builder(this)
+            .setTitle("Are you sure?")
+            .setMessage("To end early, solve two calculations (0/2). The timer keeps running while you answer.")
+            .setNegativeButton(rest?"Keep resting":"Keep focusing",null)
+            .setPositiveButton("Continue",(dialog,which)->{
+                if(session.left()==0){session.finishIfExpired();draw();return;}
+                askMath(rest);
+            }).show();
+    }
+
+    void askMath(boolean rest){
+        ExitChallenge challenge=session.startChallenge();
+        LinearLayout content=column();
+        content.setPadding(dp(24),dp(12),dp(24),0);
+        TextView prompt=text("",22,INK);
+        prompt.setGravity(Gravity.CENTER);
+        add(content,prompt,0);
+        EditText input=new EditText(this);
+        input.setHint("Your answer");
+        input.setSingleLine();
+        input.setInputType(InputType.TYPE_CLASS_NUMBER);
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_DONE);
+        input.setGravity(Gravity.CENTER);
+        add(content,input,8);
+        AlertDialog dialog=new AlertDialog.Builder(this)
+            .setTitle("End early (0/2)").setView(content)
+            .setNegativeButton(rest?"Keep resting":"Keep focusing",null)
+            .setPositiveButton("Check",null).create();
+        exitDialog=dialog;
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        dialog.show();
+        input.requestFocus();
+        Button submit=dialog.getButton(AlertDialog.BUTTON_POSITIVE);
+        Runnable showQuestion=()->{
+            dialog.setTitle("End early ("+challenge.solved()+"/"+ExitChallenge.REQUIRED+")");
+            prompt.setText(challenge.prompt()+" = ?");
+            input.setError(null);
+            input.setText("");
+            submit.setText(challenge.solved()==0?"Check":"Check & end");
+        };
+        showQuestion.run();
+        submit.setOnClickListener(v->{
+            if(!dialog.isShowing())return;
+            if(session.left()==0){session.finishIfExpired();draw();return;}
+            if(!challenge.submit(input.getText().toString())){
+                input.setError("Try again. The timer is still running.");
+                input.selectAll();
+                return;
+            }
+            if(challenge.solved()<ExitChallenge.REQUIRED){
+                showQuestion.run();
+                return;
+            }
+            dialog.dismiss();
+            session.endEarly(challenge);
+            if(!session.pending())note("2/2 correct · Session ended");
+            draw();
+        });
+        input.setOnEditorActionListener((v,action,event)->{
+            if(action!=android.view.inputmethod.EditorInfo.IME_ACTION_DONE)return false;
+            submit.performClick();
+            return true;
+        });
     }
     void start(boolean rest){
         if(session.pending())return;
@@ -356,15 +426,11 @@ public class MainActivity extends Activity {
     String status(boolean active){return active?"   ·   On":"   ·   Off";}
     void settings(){
         boolean admin=Protection.enabled(this);
-        card("Uninstall protection"+status(admin),admin?
-            "Device Admin is active. Tap to deactivate before uninstalling.":
-            "Open Android’s Device Admin screen. Deactivation is required before uninstalling.",MINT,()->{
-                if(!admin)open(Protection.activate(this));
-                else confirm("Turn off uninstall protection?","Android will remove Device Admin access.","Deactivate",()->{
-                    getSystemService(DevicePolicyManager.class).removeActiveAdmin(Protection.id(this));
-                    h.postDelayed(()->{if(!isDestroyed())draw();},700);
-                });
-            });
+        if(admin)card("Uninstall protection · On",
+            "Managed by Android. To deactivate, search for Device admin apps in your phone’s Settings and select Pomodoro uninstall protection.",MINT,null);
+        else card("Uninstall protection · Off",
+            "Tap to activate Device Admin. Once enabled, you can only deactivate it from Android Settings.",MINT,
+            ()->open(Protection.activate(this)));
         Switch floating=new Switch(this);
         floating.setText("Floating timer");
         floating.setTextColor(INK);
@@ -387,7 +453,11 @@ public class MainActivity extends Activity {
                 "For timely alerts when your phone is asleep.",WHITE,()->open(forApp(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)));
         card("Notifications"+status(getSystemService(NotificationManager.class).areNotificationsEnabled()),
             "Countdown and completion alerts.",WHITE,()->open(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE,getPackageName())));
-        card("Restart recovery","An unfinished timer resumes after the phone restarts and is unlocked.",MINT,null);
+        boolean bootAllowed=checkSelfPermission(android.Manifest.permission.RECEIVE_BOOT_COMPLETED)==PackageManager.PERMISSION_GRANTED;
+        boolean restricted=Build.VERSION.SDK_INT>=28 && getSystemService(ActivityManager.class).isBackgroundRestricted();
+        card("Auto-start after reboot"+(!bootAllowed?" · Unavailable":restricted?" · Restricted":" · Enabled"),
+            "An unfinished timer resumes after the first unlock. Tap for App info. If your phone limits startup, allow background activity and enable Auto-start if available.",
+            restricted||!bootAllowed?PEACH:MINT,()->open(forApp(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)));
         if(!showingTimer)add(body,button("Stop background work & exit",PEACH,()->{
             if(session.pending())return;
             stopService(new Intent(this,Countdown.class));
@@ -396,6 +466,7 @@ public class MainActivity extends Activity {
             finishAndRemoveTask();
         }),14);
         add(body,text(showingTimer?"Exit is available after your round.":"Exiting disables the accessibility service. Uninstall protection stays as configured.",14,MUTED),10);
+        add(body,text("Pomodoro · Version "+BuildConfig.VERSION_NAME,14,MUTED),16);
     }
 }
 
