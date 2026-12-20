@@ -170,7 +170,7 @@ public class MainActivity extends Activity {
         });
         if(strict)add(body,button("Allowed apps  ·  "+allowed.size()+" selected   ›",WHITE,this::picker),8);
         add(body,button("Start focus",GREEN,()->start(false)),16);
-        if(!Settings.canDrawOverlays(this))add(body,button("Enable floating timer",PAPER,this::overlay),4);
+        if(wantsBubble()&&!Settings.canDrawOverlays(this))add(body,button("Enable floating timer",PAPER,this::overlay),4);
     }
     void start(boolean rest){
         if(session.pending())return;
@@ -179,6 +179,16 @@ public class MainActivity extends Activity {
             p.edit().putBoolean("asked",true).apply();
             requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"},12);
             pendingRest=rest;return;
+        }
+        if(wantsBubble() && !Settings.canDrawOverlays(this) && !p.getBoolean("overlayAsked",false)){
+            new AlertDialog.Builder(this).setTitle("Show the floating timer?")
+                .setMessage("To keep the countdown above other apps, open Display over other apps and allow Pomodoro. Return here and tap Start again. You can change this anytime in Settings.")
+                .setPositiveButton("Open settings",(d,w)->overlay())
+                .setNegativeButton("Start without it",(d,w)->{
+                    p.edit().putBoolean("overlayAsked",true).apply();
+                    start(rest);
+                }).show();
+            return;
         }
         session.begin(rest?5:minutes,strict&&!rest,allowed,rest);
         draw();
@@ -246,25 +256,69 @@ public class MainActivity extends Activity {
             }
             List<String> pkgs=new ArrayList<>(labels.keySet());
             pkgs.sort(Comparator.comparing(labels::get,String.CASE_INSENSITIVE_ORDER));
-            String[] items=new String[pkgs.size()];
-            boolean[] selected=new boolean[items.length];
-            for(int i=0;i<items.length;i++){
-                String pkg=pkgs.get(i);
-                items[i]=labels.get(pkg)+"\n"+pkg;
-                selected[i]=allowed.contains(pkg);
-            }
             runOnUiThread(()->{
                 if(isDestroyed()||isFinishing()||!wait.isShowing())return;
                 wait.dismiss();
-                new AlertDialog.Builder(this).setTitle("Allow during focus")
-                    .setMultiChoiceItems(items,selected,(d,i,on)->selected[i]=on)
-                    .setNegativeButton("Cancel",null).setPositiveButton("Apply",(d,w)->{
-                        allowed.clear();
-                        for(int i=0;i<items.length;i++)if(selected[i])allowed.add(pkgs.get(i));
-                        p.edit().putStringSet("list",new HashSet<>(allowed)).apply();draw();
-                    }).show();
+                showApps(pkgs,labels);
             });
         },"AppPicker").start();
+    }
+    void showApps(List<String> pkgs, Map<String,String> labels){
+        Set<String> draft=new HashSet<>(allowed);
+        draft.retainAll(pkgs);
+        List<String> visible=new ArrayList<>();
+        LinearLayout layout=column();
+        layout.setPadding(dp(16),dp(8),dp(16),0);
+        EditText search=new EditText(this);
+        search.setSingleLine();
+        search.setHint("Search apps");
+        add(layout,search,0);
+        TextView count=text("",14,GREEN);
+        add(layout,count,6);
+        ListView list=new ListView(this);
+        list.setDivider(null);
+        list.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
+        layout.addView(list,new LinearLayout.LayoutParams(-1,Math.min(dp(390),getResources().getDisplayMetrics().heightPixels/2)));
+        ArrayAdapter<String> rows=new ArrayAdapter<>(this,android.R.layout.simple_list_item_multiple_choice);
+        list.setAdapter(rows);
+        Runnable updateCount=()->count.setText((visible.isEmpty()?"No matches  ·  ":"")+draft.size()+" selected");
+        Runnable filter=()->{
+            String query=search.getText().toString().trim().toLowerCase(Locale.ROOT);
+            visible.clear();
+            list.clearChoices();
+            rows.setNotifyOnChange(false);
+            rows.clear();
+            for(String pkg:pkgs){
+                String name=labels.get(pkg);
+                if(!name.toLowerCase(Locale.ROOT).contains(query))continue;
+                visible.add(pkg);
+                rows.add(name);
+            }
+            rows.notifyDataSetChanged();
+            for(int i=0;i<visible.size();i++)
+                if(draft.contains(visible.get(i)))list.setItemChecked(i,true);
+            list.setSelection(0);
+            updateCount.run();
+        };
+        list.setOnItemClickListener((parent,v,i,id)->{
+            String pkg=visible.get(i);
+            if(list.isItemChecked(i))draft.add(pkg);else draft.remove(pkg);
+            updateCount.run();
+        });
+        search.addTextChangedListener(new TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){}
+            public void afterTextChanged(Editable s){filter.run();}
+        });
+        filter.run();
+        AlertDialog dialog=new AlertDialog.Builder(this).setTitle("Allow during focus")
+            .setView(layout).setNegativeButton("Cancel",null).setPositiveButton("Apply",(d,w)->{
+                allowed=draft;
+                p.edit().putStringSet("list",new HashSet<>(allowed)).apply();
+                draw();
+            }).create();
+        dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        dialog.show();
     }
     void confirm(String title,String details,String accept,Runnable action){
         new AlertDialog.Builder(this).setTitle(title).setMessage(details).setNegativeButton("Cancel",null)
@@ -276,10 +330,28 @@ public class MainActivity extends Activity {
     }
     Intent forApp(String action){return new Intent(action,Uri.parse("package:"+getPackageName()));}
     void overlay(){open(forApp(Settings.ACTION_MANAGE_OVERLAY_PERMISSION));}
+    boolean wantsBubble(){return p.getBoolean("bubble",true);}
+    void setBubble(boolean enabled){
+        p.edit().putBoolean("bubble",enabled).apply();
+        if(session.pending())session.resume();
+        draw();
+        if(enabled&&!Settings.canDrawOverlays(this))overlay();
+    }
     void access(){
-        confirm("Allow Digital Focus to check app changes?",
-            "The Accessibility service receives window changes and checks the app package name during Digital Focus. It sends you Home when an unlisted launcher app opens. Home, Settings, phone and system tools stay available.\n\nNo screen contents are read. App activity is never logged or shared. You can disable the service anytime in Accessibility.",
-            "Agree and open settings",()->open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));
+        LinearLayout guide=column();
+        guide.setPadding(dp(20),dp(12),dp(20),dp(12));
+        add(guide,text("Digital Focus checks the package name when you switch apps during a focus session. Accessibility lets it return you Home for apps outside your list. It does not read screen contents or log or share activity. You can disable it anytime.",15,INK),0);
+        add(guide,text("1. Open Accessibility",17,GREEN),16);
+        add(guide,text("Look under Downloaded apps or Installed apps. Select Digital Focus, turn it on and confirm. Return here to start.",15,INK),4);
+        add(guide,button("Agree and open Accessibility",GREEN,()->open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))),10);
+        add(guide,text("2. Seeing “App was denied access”?",17,GREEN),18);
+        add(guide,text("Android may restrict apps installed from an APK. Only continue if you trust this app. Open App info, tap ⋮ at the top, choose Allow restricted settings if offered and confirm your identity. Return to step 1. Keep Play Protect on.",15,INK),4);
+        add(guide,button("Open Pomodoro app info",MINT,()->open(forApp(Settings.ACTION_APPLICATION_DETAILS_SETTINGS))),10);
+        add(guide,text("If the option is unavailable, you can still use the timer with Digital Focus off.",14,MUTED),12);
+        ScrollView scroll=new ScrollView(this);
+        scroll.addView(guide);
+        new AlertDialog.Builder(this).setTitle("Set up app blocking").setView(scroll)
+            .setPositiveButton("Done",null).show();
     }
     String status(boolean active){return active?"   ·   On":"   ·   Off";}
     void settings(){
@@ -293,9 +365,20 @@ public class MainActivity extends Activity {
                     h.postDelayed(()->{if(!isDestroyed())draw();},700);
                 });
             });
-        card("Floating timer"+status(Settings.canDrawOverlays(this)),"Allow display over other apps. Drag the bubble to move it or tap to return.",WHITE,this::overlay);
-        card("App blocking"+status(Guard.connected!=null),"Accessibility access for Digital Focus. Home, phone, Settings and essential system tools stay available.",WHITE,()->{
-            if(Guard.connected==null)access();else open(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS));
+        Switch floating=new Switch(this);
+        floating.setText("Floating timer");
+        floating.setTextColor(INK);
+        floating.setTextSize(17);
+        floating.setPadding(dp(18),dp(14),dp(18),dp(14));
+        round(floating,WHITE,22);
+        floating.setChecked(wantsBubble());
+        floating.setOnCheckedChangeListener((v,on)->setBubble(on));
+        add(body,floating,12);
+        if(wantsBubble()&&!Settings.canDrawOverlays(this))
+            card("Allow display over other apps","Tap to open Android settings, choose Pomodoro and enable the overlay.",PEACH,this::overlay);
+        else add(body,text(wantsBubble()?"Drag the countdown to move it. Tap to return.":"The countdown will stay inside Pomodoro and notifications.",14,MUTED),6);
+        card("App blocking"+status(Guard.connected!=null),"Tap for setup and help with “App was denied access”.",WHITE,()->{
+            access();
         });
         boolean exempt=getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
         card("Unrestricted battery"+status(exempt),"Choose All apps, then Pomodoro and Don’t optimize if timers are delayed.",WHITE,()->open(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)));

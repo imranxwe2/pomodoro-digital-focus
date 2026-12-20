@@ -35,7 +35,9 @@ public class Countdown extends Service {
             .setContentTitle(session.p.getBoolean("rest",false)?"Taking a break":"Focus in progress")
             .setWhen(System.currentTimeMillis()+left).setUsesChronometer(true).setChronometerCountDown(true).build());
         handler.removeCallbacks(tick);
-        if(Settings.canDrawOverlays(this) && bubble==null) showBubble();
+        boolean visible=session.p.getBoolean("bubble",true) && Settings.canDrawOverlays(this);
+        if(visible && bubble==null) showBubble();
+        if(!visible) hideBubble();
         tick.run();
         return START_STICKY;
     }
@@ -88,7 +90,11 @@ public class Countdown extends Service {
     @Override public IBinder onBind(Intent intent){return null;}
     @Override public void onDestroy(){
         handler.removeCallbacks(tick);
+        hideBubble();
+    }
+    private void hideBubble(){
         if(bubble!=null && bubble.isAttachedToWindow()) wm.removeView(bubble);
+        bubble=null;
         super.onDestroy();
     }
 }

@@ -6,7 +6,9 @@
 
 <p align="center"><a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk"><img width="415" src="docs/download.svg" alt="Download here — Android APK"></a></p>
 
-<p align="center"><strong>Android 8.0+ · 37 KB</strong><br><a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest">Release notes &amp; checksum</a> &nbsp; · &nbsp; <a href="https://imranxwe2.github.io/pomodoro-digital-focus/">Project website</a> &nbsp; · &nbsp; <a href="https://github.com/imranxwe2/pomodoro-digital-focus/issues">Report a bug</a></p>
+<p align="center"><strong>Android 8.0+ · 41 KB</strong><br><a href="https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest">Release notes &amp; checksum</a> &nbsp; · &nbsp; <a href="https://imranxwe2.github.io/pomodoro-digital-focus/">Project website</a> &nbsp; · &nbsp; <a href="https://github.com/imranxwe2/pomodoro-digital-focus/issues">Report a bug</a></p>
+
+<p align="center"><a href="https://imranxwe2.github.io/pomodoro-digital-focus/Pomodoro-Digital-Focus-1.1.apk">Direct APK mirror</a> · <a href="#android-setup-and-play-protect">Android setup help</a></p>
 
 ## Why a little tomato?
 
@@ -22,15 +24,25 @@ Save each combination under **Sessions**. The timer adjusts from 1 to 120 minute
 
 ## Install the Android APK
 
-[Download the latest signed APK](https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk) on your phone and open the file. Follow Android’s installation prompt. The first release passed build and timer checks. Physical phone testing is still pending.
+[Download the latest signed APK](https://github.com/imranxwe2/pomodoro-digital-focus/releases/latest/download/Pomodoro-Digital-Focus.apk) on your phone and open the file. Follow Android’s installation prompt. Version 1.1 uses the same signing key as 1.0. Install over the existing release to keep saved sessions.
 
 > If you installed the development APK, uninstall that build first. It has a different signing key. Uninstalling clears local sessions.
+
+## Android setup and Play Protect
+
+**Keep Google Play Protect on.** The “App was denied access” message in Accessibility is Android’s restricted settings prompt. You can use the timer without Accessibility. If Play Protect separately flags the APK, stop and review the warning before installing. [Google Play Protect help](https://support.google.com/googleplay/answer/2812853?hl=en)
+
+For optional app blocking, go to **Settings → App blocking** in Pomodoro.
+
+1. Read the disclosure and tap **Agree and open Accessibility**. Choose **Digital Focus** under Downloaded apps or Installed apps.
+2. If Android denies access, return to the guide and tap **Open Pomodoro app info**. Only if you trust the app, tap **⋮ → Allow restricted settings** if offered and confirm your identity.
+3. Return to Accessibility, enable Digital Focus, then return to Pomodoro. If your phone does not offer the option, leave blocking off. [Android’s restricted settings guide](https://support.google.com/android/answer/12623953?hl=en)
 
 ## First round
 
 1. In Settings, tap **Uninstall protection** and approve Android's Device Admin prompt. Return and confirm that the control shows On. No password, wipe or device lock policies are requested. Protection stays enabled between sessions. To remove it, tap the same control and select Deactivate, or use Android's device admin settings.
-2. Enable **Floating timer** for the countdown over other apps. Android may show a list where you select Pomodoro. Enable notifications and precise alarms for completion alerts. Battery optimization is optional and requires manual selection.
-3. On Timer, drag around the ring to choose 1–120 minutes. Turn on Digital Focus, choose Allowed apps, and apply. Only launchable apps in the current profile appear. Save a named setup on Sessions. Tap it to load, or hold to delete.
+2. **Floating timer** defaults to on. Allow display over other apps when prompted, or switch it off in Settings. Android may show a list where you select Pomodoro. Enable notifications and precise alarms for completion alerts. Battery optimization is optional and requires manual selection.
+3. On Timer, drag around the ring to choose 1–120 minutes. Turn on Digital Focus, choose Allowed apps, search by app name and tap Apply. Selections stay checked between searches. Only launchable apps in the current profile appear. Save a named setup on Sessions. Tap it to load, or hold to delete.
 4. Tap Start focus. If prompted, review the disclosure and enable Digital Focus in Android Accessibility. Return and start the round. Tap the bubble to return or drag it to reposition.
 5. The timer ends automatically. Tap the completion card to start a five-minute unrestricted break. End early requires confirmation. While idle, Settings can close the task and disable the accessibility service. Android manages process lifetime.
 
