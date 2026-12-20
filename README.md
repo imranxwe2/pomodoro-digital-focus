@@ -30,6 +30,8 @@ Save each combination under **Sessions**. The timer adjusts from 1 to 120 minute
 
 ## Android setup and Play Protect
 
+### Do I need to turn off Play Protect to install the APK?
+
 **Keep Google Play Protect on.** The “App was denied access” message in Accessibility is Android’s restricted settings prompt. You can use the timer without Accessibility. If Play Protect separately flags the APK, stop and review the warning before installing. [Google Play Protect help](https://support.google.com/googleplay/answer/2812853?hl=en)
 
 For optional app blocking, go to **Settings → App blocking** in Pomodoro.
