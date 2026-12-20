@@ -58,7 +58,12 @@ public class MainActivity extends Activity {
     @Override protected void onResume(){
         super.onResume();
         if(Guard.connected!=null)Guard.connected.stopTracking();
-        if(session.pending()) session.resume();
+        session.resume();
+        if(p.getBoolean("requestSilence",false)){
+            p.edit().remove("requestSilence").apply();
+            if(session.silence.access())setSilence(true);
+            else note("Do Not Disturb access was not granted. Silencing stays off.");
+        }
         draw();
     }
     @Override protected void onPause(){ h.removeCallbacks(pulse); super.onPause(); }
@@ -189,6 +194,7 @@ public class MainActivity extends Activity {
             else card("All apps available","This round is timer only.",MINT,null);
             add(body,button("End early",PEACH,this::askToEnd),18);
             if(session.strict())showAllowedApps();
+            if(!p.getBoolean("rest",false))silenceSwitch();
             return;
         }
         change(minutes);
@@ -200,8 +206,51 @@ public class MainActivity extends Activity {
             strict=!strict;p.edit().putBoolean("digital",strict).apply();draw();
         });
         if(strict)add(body,button("Allowed apps  ·  "+allowed.size()+" selected   ›",WHITE,this::picker),8);
+        silenceSwitch();
         add(body,button("Start focus",GREEN,()->start(false)),16);
         if(wantsBubble()&&!Settings.canDrawOverlays(this))add(body,button("Enable floating timer",PAPER,this::overlay),4);
+    }
+    void setSilence(boolean enabled){
+        p.edit().putBoolean("silenceFocus",enabled).apply();
+        if(enabled && session.left()>0 && !p.getBoolean("rest",false) && !session.silence.start()){
+            p.edit().putBoolean("silenceFocus",false).apply();
+            note("Could not silence alerts. Check Android Do Not Disturb settings.");
+        }
+        if(!enabled && !session.silence.stop())note("Check Do Not Disturb in Android Settings.");
+    }
+    void silenceSwitch(){
+        FocusSilence quiet=session.silence;
+        LinearLayout panel=column();
+        round(panel,WHITE,22);
+        panel.setPadding(dp(16),dp(4),dp(16),dp(12));
+        Switch toggle=new Switch(this);
+        toggle.setText("Silence calls and notifications");
+        toggle.setTextColor(INK);
+        toggle.setTextSize(16);
+        toggle.setSwitchPadding(dp(10));
+        toggle.setMinHeight(dp(48));
+        toggle.setChecked(quiet.enabled() && quiet.access());
+        add(panel,toggle,0);
+        String hint="During focus only. Alarms can still ring.";
+        if(!quiet.access() && quiet.enabled())hint="Off until you grant Do Not Disturb access.";
+        if(quiet.ownsFilter() && (!session.pending() || !quiet.enabled() || !quiet.access()))
+            hint="Check Android Do Not Disturb. Pomodoro couldn't restore your settings.";
+        add(panel,text(hint,14,MUTED),0);
+        add(body,panel,10);
+        toggle.setOnCheckedChangeListener((v,on)->{
+            if(on && !quiet.access()){
+                draw();
+                confirm("Allow Do Not Disturb access?",
+                    "Pomodoro uses alarms-only mode during focus, including timer-only rounds. Calls and notifications can arrive silently. You may miss urgent calls. Allow Pomodoro in Android Settings, then return here to enable the switch.",
+                    "Open settings",()->{
+                        p.edit().putBoolean("requestSilence",true).apply();
+                        open(new Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS));
+                    });
+                return;
+            }
+            setSilence(on);
+            draw();
+        });
     }
     void askToEnd(){
         if(exitDialog!=null && exitDialog.isShowing())return;
@@ -467,6 +516,7 @@ public class MainActivity extends Activity {
     }
     String status(boolean active){return active?"   ·   On":"   ·   Off";}
     void settings(){
+        silenceSwitch();
         boolean admin=Protection.enabled(this);
         if(admin)card("Uninstall protection · On",
             "Managed by Android. To deactivate, search for Device admin apps in your phone’s Settings and select Pomodoro uninstall protection.",MINT,null);

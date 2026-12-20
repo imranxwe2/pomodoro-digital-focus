@@ -1,0 +1,1 @@
+Silence calls and notifications during focus rounds. Turn the switch on or off in Timer or Settings, even mid-round. This optional feature uses Android Do Not Disturb access and lets alarms ring.

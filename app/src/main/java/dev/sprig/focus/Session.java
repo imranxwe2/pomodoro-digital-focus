@@ -10,11 +10,13 @@ final class Session {
     final SharedPreferences p;
     final Context c;
     final StatsStore stats;
+    final FocusSilence silence;
     private ExitChallenge challenge;
     Session(Context context) {
         c = context.getApplicationContext();
         p = c.getSharedPreferences("focus",0);
         stats = new StatsStore(c);
+        silence = new FocusSilence(c,p);
     }
     int boot() { return Settings.Global.getInt(c.getContentResolver(),Settings.Global.BOOT_COUNT,-1); }
     long duration() { return p.getInt("length",25)*60000L; }
@@ -36,10 +38,12 @@ final class Session {
             .putStringSet("allowed",new HashSet<>(allowed)).putInt("boot",boot())
             .putLong("end",SystemClock.elapsedRealtime()+ms).putLong("wall",System.currentTimeMillis()+ms)
             .remove("finished").apply();
+        if(!rest && !silence.start())
+            android.widget.Toast.makeText(c,"Timer started without silencing. Check Do Not Disturb access.",android.widget.Toast.LENGTH_LONG).show();
         resume();
     }
     void resume() {
-        if (!pending()) return;
+        if (!pending()) { silence.stop(); return; }
         if (left()==0) { finishIfExpired(); return; }
         if (p.getInt("boot",-2)!=boot())
             p.edit().putLong("end",SystemClock.elapsedRealtime()+left()).putInt("boot",boot()).apply();
@@ -73,6 +77,7 @@ final class Session {
         challenge=null;
         if (!pending()) return;
         boolean rest=p.getBoolean("rest",false);
+        silence.stop();
         if(Guard.connected!=null)Guard.connected.stopTracking();
         p.edit().remove("end").remove("wall").remove("allowed").remove("strict")
             .remove("statsRound")

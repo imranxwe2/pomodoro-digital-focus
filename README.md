@@ -4,11 +4,11 @@
 
 <p align="center">Pick a task, keep the apps you need and let the rest wait.<br>Free to download · Works offline · No ads or account · Optional on-device stats</p>
 
-<p align="center"><a href="https://github.com/imranxwe2/pomodoro-digital-focus/raw/main/docs/Pomodoro-Digital-Focus-1.4.2.apk"><img width="415" src="docs/download.svg" alt="Download here — Android APK"></a></p>
+<p align="center"><a href="https://github.com/imranxwe2/pomodoro-digital-focus/raw/main/docs/Pomodoro-Digital-Focus-1.4.3.apk"><img width="415" src="docs/download.svg" alt="Download here — Android APK"></a></p>
 
-<p align="center"><strong>Android 8.0+ · 53 KB · v1.4.2</strong><br><a href="https://github.com/imranxwe2/pomodoro-digital-focus#version-142">Release notes &amp; checksum</a> &nbsp; · &nbsp; <a href="https://imranxwe2.github.io/pomodoro-digital-focus/">Project website</a> &nbsp; · &nbsp; <a href="https://github.com/imranxwe2/pomodoro-digital-focus/issues">Report a bug</a></p>
+<p align="center"><strong>Android 8.0+ · 53 KB · v1.4.3</strong><br><a href="https://github.com/imranxwe2/pomodoro-digital-focus#version-143">Release notes &amp; checksum</a> &nbsp; · &nbsp; <a href="https://imranxwe2.github.io/pomodoro-digital-focus/">Project website</a> &nbsp; · &nbsp; <a href="https://github.com/imranxwe2/pomodoro-digital-focus/issues">Report a bug</a></p>
 
-<p align="center"><a href="https://imranxwe2.github.io/pomodoro-digital-focus/Pomodoro-Digital-Focus-1.4.2.apk">Direct APK mirror</a> · <a href="#android-setup-and-play-protect">Android setup help</a></p>
+<p align="center"><a href="https://imranxwe2.github.io/pomodoro-digital-focus/Pomodoro-Digital-Focus-1.4.3.apk">Direct APK mirror</a> · <a href="#android-setup-and-play-protect">Android setup help</a></p>
 
 > [!IMPORTANT]
 > **Android setup · Play Protect and restricted settings**
@@ -36,17 +36,17 @@ During a Digital Focus round, scroll below **End early** to see every app you se
 
 Save each combination under **Sessions**. The timer adjusts from 1 to 120 minutes. A draggable floating countdown follows you between apps, so you can check the time without leaving the page.
 
-## Version 1.4.2
+## Version 1.4.3
 
-This update shows your allowed apps on the timer. It also includes optional per-app time totals under **Sessions → Stats** and a **Buy Me a Coffee** link in Settings.
+New in this release — turn on **Silence calls and notifications** in Timer or Settings. You can switch it off mid-round. Alarms can still ring.
 
 APK SHA-256
 
-`c07388604d589f8a2b05e12faca33069291e9d6ed1e049a257a10b25807eb8cd`
+`3c94c92627247c2d56d953394355f0193fa46b38e623eb7b7a7b4b644d7d4098`
 
 ## Install the Android APK
 
-[Download the latest signed APK](https://github.com/imranxwe2/pomodoro-digital-focus/raw/main/docs/Pomodoro-Digital-Focus-1.4.2.apk) on your phone and open the file. Follow Android’s installation prompt. Version 1.4.2 uses the same signing key as the earlier releases. Install over the existing release to keep saved sessions.
+[Download the latest signed APK](https://github.com/imranxwe2/pomodoro-digital-focus/raw/main/docs/Pomodoro-Digital-Focus-1.4.3.apk) on your phone and open the file. Follow Android’s installation prompt. Version 1.4.3 uses the same signing key as the earlier releases. Install over the existing release to keep saved sessions.
 
 > If you installed the development APK, uninstall that build first. It has a different signing key. Uninstalling clears local sessions.
 
@@ -70,6 +70,12 @@ For optional app blocking, go to **Settings → App blocking** in Pomodoro.
 4. Tap Start focus. If prompted, review the disclosure and enable Digital Focus in Android Accessibility. Return and start the round. Tap the bubble to return or drag it to reposition.
 5. The timer ends automatically. Tap the completion card to start a five-minute unrestricted break. While idle, Settings can close the task and disable the accessibility service. Android manages process lifetime.
 
+### Silence calls and notifications (1.4.3)
+
+Turn on **Silence calls and notifications** in Timer or Settings, then grant Pomodoro Do Not Disturb access in Android. The switch starts off. It applies to focus rounds with or without app blocking, and you can change it mid-round. Calls and notifications still arrive. Android’s alarms-only mode silences ordinary alerts and lets alarms ring.
+
+Pomodoro releases its silencing request when you switch it off or the round ends. Breaks never request silence. If Android delays the timer, you force-stop the app or revoke access during a round, check Do Not Disturb in Quick Settings.
+
 ### Sessions → Stats
 
 Enable **Track time** when starting Digital Focus with allowed apps, or use **Sessions → Stats → Manage** before your next round. The timer and app blocking also work without Stats.
@@ -91,6 +97,8 @@ Tap **End early** and choose **Continue** when asked **Are you sure?** Both focu
 After the first unlock, Pomodoro checks for an unfinished session and resumes it if time remains. It does not open a screen or start a new timer. In v1.3, tap **Settings → Auto-start after reboot** to open App info and review background restrictions. Some manufacturers provide a separate Auto-start switch.
 
 ## Test on a phone
+
+- Try a one-minute round with silencing on. Check an incoming call, a message and an alarm. Switch silencing off mid-round, then repeat through expiry and early exit. Check that a pre-existing Do Not Disturb mode is preserved and that a break does not request silence.
 
 - Enable Stats and allow two apps. Spend about 20 seconds in one and 10 in the other. Lock the screen, then check the individual times and the combined total in Sessions. Check a second round, a break and a timer-only round. Confirm that clearing history leaves saved setups intact.
 
